@@ -6,28 +6,26 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+  security-events: write
+
 jobs:
   semgrep:
-    name: Run Semgrep Scan
     runs-on: ubuntu-latest
+    name: Run Semgrep
 
     steps:
-      # 1️⃣ Checkout repository
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 2️⃣ Install Semgrep
       - name: Install Semgrep
-        run: |
-          pip install semgrep
+        run: pip install semgrep
 
-      # 3️⃣ Run Semgrep analysis
-      - name: Run Semgrep
-        run: |
-          semgrep ci --sarif --output=semgrep.sarif
+      - name: Run Semgrep (generate SARIF)
+        run: semgrep scan --config=auto --sarif --output=semgrep.sarif
 
-      # 4️⃣ Upload results (visible in GitHub Security tab)
-      - name: Upload SARIF results
+      - name: Upload SARIF to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: semgrep.sarif
